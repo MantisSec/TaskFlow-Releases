@@ -1,93 +1,73 @@
-# Ενημερώσεις TaskFlow μέσω GitHub Releases
+<div align="center">
 
-Η έκδοση 1.1.2 συνδέεται με το public repository https://github.com/MantisSec/TaskFlow.
-Το setup ονομάζεται TaskFlow.exe και έχει το λογότυπο της εφαρμογής.
+# TaskFlow
 
-## Πριν μοιράσεις το setup
+**Your personal planner for Windows: tasks, calendar and reminders, all stored locally on your PC.**
 
-1. Το repository MantisSec/TaskFlow έχει ενσωματωθεί στο app/config.py.
-2. Αν μεταφέρεις στο μέλλον τις λήψεις αλλού, άλλαξε UPDATE_REPOSITORY και φτιάξε ξανά το setup.
-   Για τοπική δοκιμή μπορείς να βάλεις τη διεύθυνση από Settings > Updates > Save repository.
-   Αυτή η ρύθμιση αποθηκεύεται μόνο στον συγκεκριμένο υπολογιστή, δεν ενσωματώνεται στο setup.
-3. Οι χρήστες του παλιού 1.0.0 χρειάζεται να εγκαταστήσουν μία φορά χειροκίνητα την έκδοση με updater.
+<br>
 
-## Κάθε νέα έκδοση
+<a href="https://github.com/MantisSec/TaskFlow-Releases/releases/latest/download/TaskFlow.exe">
+  <img src="https://img.shields.io/badge/⬇%20Download%20TaskFlow-Windows%20x64-6E56CF?style=for-the-badge&logo=windows&logoColor=white" alt="Download TaskFlow for Windows" height="56">
+</a>
 
-1. Άλλαξε APP_VERSION στο app/config.py, π.χ. από 1.1.0 σε 1.2.0.
-2. Έλεγξε την εφαρμογή και δημιούργησε νέο πλήρες setup με build_installer.py.
-3. Στο ίδιο public repository φτιάξε GitHub Release με tag v1.2.0.
-4. Υπόγραψε το setup με το offline κλειδί (θα σου ζητήσει τον κωδικό του κλειδιού):
-   `python 4NewUpdates\sign_release.py sign --key E:\taskflow-signing\update-signing.key --installer release-build\TaskFlow.exe --version 1.2.0`
-   Δημιουργείται το `release-build\TaskFlow.exe.sig`.
-5. Πρόσθεσε στα assets του Release **και τα δύο**: `TaskFlow.exe` και `TaskFlow.exe.sig`. Το ίδιο όνομα χρησιμοποιείται σε κάθε έκδοση.
-   Η έκδοση αναγνωρίζεται από το tag. Μην ανεβάζεις δεύτερο setup στην ίδια δημοσίευση.
-6. Γράψε τι άλλαξε, δημοσίευσε ως stable (όχι draft/prerelease) και όρισέ το Latest.
-7. Η εφαρμογή θα το βρει στην επόμενη εκκίνηση ή από Check for updates.
+<br><br>
 
-Το GitHub πρέπει να παρέχει digest SHA-256 για το asset. Αν λείπει, ξανανέβασε το setup.
-Δεν ανεβάζουμε planner.db ή προσωπικά δεδομένα. Δεν χρειάζεται token GitHub.
+[![Latest release](https://img.shields.io/github/v/release/MantisSec/TaskFlow-Releases?style=flat-square&label=version&color=B9C2F0)](https://github.com/MantisSec/TaskFlow-Releases/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/MantisSec/TaskFlow-Releases/total?style=flat-square&label=downloads&color=A9D8B8)](https://github.com/MantisSec/TaskFlow-Releases/releases)
+![Platform](https://img.shields.io/badge/Windows-10%20%7C%2011-CDB8F0?style=flat-square)
+![Signed updates](https://img.shields.io/badge/updates-Ed25519%20signed-F0C2A8?style=flat-square)
 
-### Υπογραφή ενημερώσεων (Ed25519)
-- Η εφαρμογή εγκαθιστά ενημέρωση **μόνο** αν το `.sig` επαληθεύεται με το δημόσιο κλειδί `UPDATE_PUBLIC_KEY` στο `app/config.py`.
-  Αν κάποιος αποκτήσει πρόσβαση στον λογαριασμό GitHub, δεν μπορεί να στείλει ενημέρωση χωρίς το ιδιωτικό κλειδί.
-- Η υπογραφή καλύπτει το όνομα του αρχείου, την έκδοση και το SHA-256. Δεν μπορεί να ξαναχρησιμοποιηθεί σε άλλη έκδοση.
-- Το ιδιωτικό κλειδί (`update-signing.key`) **δεν μπαίνει ποτέ** στο GitHub ή στον φάκελο του project. Κράτα αντίγραφο offline.
-  Αν χαθεί, οι εγκατεστημένες εφαρμογές δεν θα δέχονται πια αυτόματες ενημερώσεις. Θα χρειαστεί μία χειροκίνητη εγκατάσταση με νέο κλειδί.
-- Κλειδί δημιουργείται μία φορά: `python 4NewUpdates\sign_release.py keygen --out E:\taskflow-signing\update-signing.key`
-  (E: = το USB σου, ή οποιοσδήποτε φάκελος έξω από το TaskFlow.)
-- Το ιδιωτικό κλειδί αποθηκεύεται **κρυπτογραφημένο με κωδικό** (scrypt + HMAC). Αν κλαπεί το αρχείο, δεν χρησιμοποιείται χωρίς τον κωδικό.
-  Κωδικός τουλάχιστον 12 χαρακτήρων, ιδανικά 4-5 τυχαίες λέξεις. Βάλ' τον σε password manager: **αν χαθεί, το κλειδί δεν ανακτάται.**
-  Απλά (μη κρυπτογραφημένα) αρχεία κλειδιού δεν γίνονται πλέον δεκτά.
-- Εκδόσεις έως και την 1.2.0 δεν ελέγχουν υπογραφή. Η πρώτη έκδοση με αυτόν τον κώδικα και όλες οι επόμενες την ελέγχουν.
+</div>
 
-## Τι βλέπει ο χρήστης
+---
 
-Settings > Updates: έλεγχος, Download update, πρόοδος, Cancel και Install and close.
-Η εφαρμογή δεν εγκαθιστά τίποτα χωρίς επιλογή του χρήστη. Ο έλεγχος γίνεται σε ξεχωριστό νήμα.
-Χωρίς σύνδεση, με λάθος repository ή όριο GitHub, εμφανίζεται μήνυμα και η εφαρμογή συνεχίζει να λειτουργεί.
-Οι αυτόματοι έλεγχοι μπορούν να απενεργοποιηθούν. Δεν προτείνονται παλαιότερες εκδόσεις.
-Σε εκτέλεση από Python γίνεται λήψη, αλλά το setup ανοίγεται χειροκίνητα.
+## ✨ Features
 
-## Δεδομένα και εγκατάσταση
+| | |
+|---|---|
+| 📅 **Today & Upcoming** | See what's on today and what's coming next |
+| 📆 **Calendar** | Your tasks laid out on a calendar |
+| 📊 **Board** | Kanban board to move tasks between stages |
+| 🏷️ **Categories** | Organize with colors and categories |
+| ⚡ **Quick Add** | Type a task in plain language and it's saved instantly |
+| 🔔 **Reminders** | Windows notifications, even when the window is closed |
+| 🌐 **English & Greek** | The whole app in both languages |
+| 🔄 **Automatic updates** | Updates itself, only with your approval |
 
-Η εγκατεστημένη εφαρμογή αποθηκεύει στο %LOCALAPPDATA%\TaskFlow\data.
-Πριν την αναβάθμιση κρατά αντίγραφο της βάσης στον υποφάκελο backups.
-Το setup περιμένει να κλείσει η εφαρμογή πριν αλλάξει αρχεία και κρατά τον ίδιο φάκελο εγκατάστασης.
-Οι νέες αλλαγές βάσης πρέπει να συνεχίσουν να γίνονται με συμβατές migrations.
-Αποθήκευσε τα πρόχειρα κείμενα Quick Add πριν πατήσεις Install and close.
-Η διαγραφή του public Release δεν επηρεάζει τις ήδη εγκατεστημένες εφαρμογές.
+## 📥 Installation
 
-## Δημιουργία setup σε Windows
+1. Click the **Download** button above.
+2. Run `TaskFlow.exe` and follow the setup wizard.
+3. Done. No administrator rights needed.
 
-Χρειάζονται Python 3.12 x64, οι εξαρτήσεις requirements.txt, PyInstaller και NSIS 3.
+> New versions arrive automatically via **Settings → Updates**.
 
-Τρέξε τις εντολές από τον κύριο φάκελο του TaskFlow (εκεί που είναι το main.py):
+## 🔒 Security & privacy
+
+- **Your data stays on your PC:** no account, no cloud, no tracking.
+- **Signed updates:** every update is verified with an **Ed25519** signature before it installs. A forged file is rejected, even if it gets uploaded here.
+- **No admin rights:** installs for your user only.
+- **Automatic database backup** before every upgrade.
+
+<details>
+<summary>🛡️ How to verify the download is genuine</summary>
+
+<br>
+
+Every release ships `TaskFlow.exe.sig` next to `TaskFlow.exe`. The app checks the signature automatically on every update.
+
+To check manually, compare the file's SHA-256 with the one GitHub shows next to the release asset:
 
 ```powershell
-python -m pip install -r requirements.txt
-python -m pip install pyinstaller==6.22.3
-winget install --id NSIS.NSIS -e
-python 4NewUpdates\build_installer.py --nsis "C:\Program Files (x86)\NSIS\makensis.exe" --output release-build
+Get-FileHash .\TaskFlow.exe -Algorithm SHA256
 ```
 
-Δοκιμή χωρίς να πειράξεις την κανονική εγκατάσταση (δεν γράφει μητρώο ούτε συντομεύσεις):
+</details>
 
-```powershell
-release-build\TaskFlow.exe /S /TESTMODE /D=C:\Temp\TaskFlowTest
-```
+---
 
-Σημείωση: η δοκιμαστική εγκατάσταση σταματά και τον agent υπενθυμίσεων που τρέχει ήδη.
-Το εγκατεστημένο TaskFlow.exe δηλώνει το taskflow:// και το όνομα των ειδοποιήσεων στο μητρώο
-στο πρώτο ξεκίνημα. Η Python του Microsoft Store δεν μπορεί να το κάνει αυτό από τον πηγαίο κώδικα,
-γιατί γράφει σε ιδιωτικό αντίγραφο του μητρώου.
+<div align="center">
 
-Το TaskFlow.exe και το TaskFlow.sha256 δημιουργούνται στον φάκελο release-build. Ο αριθμός έκδοσης
-περνά αυτόματα από το config στην εφαρμογή και στα στοιχεία έκδοσης του NSIS.
-Τα NSIS scripts πρέπει να διατηρηθούν για όλες τις μελλοντικές εκδόσεις.
-Το setup περιλαμβάνει πηγαίο κώδικα και άδειες εξαρτήσεων, όπως το προηγούμενο πακέτο.
-Άρα δημόσιο setup δεν σημαίνει ότι ο ενσωματωμένος κώδικας παραμένει ιδιωτικός.
+[📋 All releases](https://github.com/MantisSec/TaskFlow-Releases/releases) · Made by **MantisSec**
 
-## Περιορισμός επαλήθευσης
-
-Έχουν προβλεφθεί τοπικές δοκιμές με εικονικές απαντήσεις GitHub. Η πραγματική ενημέρωση
-από το δικό σου repository χρειάζεται έλεγχο μετά τη δημιουργία και δημοσίευση Release.
+</div>
